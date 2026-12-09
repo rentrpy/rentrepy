@@ -74,8 +74,7 @@ export const siteConfig = {
     {
       id: "email",
       label: "Email",
-      href: null,
-      unavailableMessage: "Unavailable at the moment. Please try again later!",
+      href: "mailto:contact@rentrepy.com",
     },
     {
       id: "vgen",

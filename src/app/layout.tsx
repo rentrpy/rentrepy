@@ -96,6 +96,7 @@ const structuredData = {
       alternateName: "Rentrepy",
       url: "https://rentrepy.com/",
       jobTitle: "Digital Artist & Character Designer",
+      email: "mailto:contact@rentrepy.com",
       nationality: "Filipino",
       homeLocation: {
         "@type": "Country",
@@ -103,7 +104,7 @@ const structuredData = {
       },
       sameAs: siteConfig.contactSocials
         .map((social) => social.href)
-        .filter((href): href is string => Boolean(href)),
+        .filter((href): href is string => Boolean(href) && href.startsWith("http")),
     },
   ],
 };

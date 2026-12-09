@@ -221,7 +221,7 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-            {siteConfig.contactSocials.map((link) => {
+            {siteConfig.contactSocials.map((link: SocialLink) => {
               if (!link.href) {
                 return (
                   <button
@@ -241,14 +241,17 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
                 );
               }
 
+              const isMailto = link.href.startsWith("mailto:");
+              const emailAddress = isMailto ? link.href.replace(/^mailto:/, "") : null;
+
               return (
                 <a
                   key={link.id}
                   href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={link.label}
-                  title={link.label}
+                  target={isMailto ? undefined : "_blank"}
+                  rel={isMailto ? undefined : "noreferrer"}
+                  aria-label={emailAddress ? `Email ${emailAddress}` : link.label}
+                  title={emailAddress ?? link.label}
                   className="group relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
                 >
                   <span
