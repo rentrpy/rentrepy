@@ -70,6 +70,12 @@ Activated via the footer logo easter egg:
 | `#333977` | `#ffffff` | `10.54:1` | AAA Pass (Normal & Large) | `/archive` light-mode title and filter text |
 | `#000000` | `#ffffff` | `21.00:1` | AAA Pass (Normal & Large) | Marquee band text on crisp white |
 | `#1f2135` | `#fde047` | `12.00:1` | AAA Pass (Focus Ring) | Keyboard `:focus-visible` indicator on yellow surfaces |
+| `#1e1b4b` | `#2dd4bf` | `8.59:1` | AAA Pass (Normal & Large) | Bonus Archive active filter pill text (`--archive-filter-active-fg` on `--archive-filter-active-bg`) and hover button text |
+| `#0f766e` | `#ffffff` | `5.47:1` | AA Pass (Normal & Large) | Bonus Archive Light Mode small teal text (`--archive-accent-text`) on white |
+| `#ff6d7b` | `#1e1b4b` | `5.88:1` | AA Pass (Normal & Large) | Bonus Archive Dark Mode heading (`--archive-heading`) and video accent (`--archive-video-accent`) on `#1e1b4b` |
+| `#2dd4bf` | `#1e1b4b` | `8.59:1` | AAA Pass (Normal & Large) | Bonus Archive Dark Mode teal accents (`--archive-accent-text`) on `#1e1b4b` |
+| `#2f2c6a` | `#ffffff` | `12.43:1` | AAA Pass (Normal & Large) | Bonus Archive Light Mode heading and body copy on white |
+| `#f1f1f1` | `#1e1b4b` | `14.15:1` | AAA Pass (Normal & Large) | Bonus Archive Dark Mode body copy and inactive filter text on `#1e1b4b` |
 
 ## 4. Typography
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLightbox } from "@/components/LightboxContext";
 import { ProtectedArtworkImage } from "@/components/ProtectedArtworkImage";
 import { useRouteTransition } from "@/components/RouteTransitionProvider";
@@ -69,23 +69,44 @@ export function ArchiveClient() {
     parseTagsParam(tagsParam)
   );
   const [theme, setTheme] = useState<ArchiveTheme>("dark");
+  const hasManualOverrideRef = useRef(false);
 
   useEffect(() => {
     setSelectedTags(parseTagsParam(tagsParam));
   }, [tagsParam]);
 
   useEffect(() => {
+    let saved: string | null = null;
     try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "dark" || saved === "light") {
-        setTheme(saved);
-      }
+      saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     } catch {
       // Ignore storage access errors in restricted browsing contexts.
     }
+
+    if (saved === "dark" || saved === "light") {
+      hasManualOverrideRef.current = true;
+      setTheme(saved);
+      return;
+    }
+
+    if (typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
+    setTheme(mql.matches ? "dark" : "light");
+
+    const handleSchemeChange = (event: MediaQueryListEvent) => {
+      if (!hasManualOverrideRef.current) {
+        setTheme(event.matches ? "dark" : "light");
+      }
+    };
+
+    mql.addEventListener("change", handleSchemeChange);
+    return () => {
+      mql.removeEventListener("change", handleSchemeChange);
+    };
   }, []);
 
   const toggleTheme = useCallback(() => {
+    hasManualOverrideRef.current = true;
     setTheme((prev) => {
       const next: ArchiveTheme = prev === "dark" ? "light" : "dark";
       try {
@@ -221,11 +242,11 @@ export function ArchiveClient() {
             e.preventDefault();
             navigateToHome({ x: e.clientX, y: e.clientY });
           }}
-          className="group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 overflow-hidden rounded-md border-2 border-[#ec4895] bg-[#333977] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-transform duration-200 ease-out hover:-translate-y-1 sm:px-4"
+          className="group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 overflow-hidden rounded-md border-2 border-[var(--archive-accent)] bg-[var(--archive-btn-bg)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-all duration-200 ease-out hover:-translate-y-1 hover:text-[var(--archive-btn-hover-fg)] focus-visible:text-[var(--archive-btn-hover-fg)] sm:px-4"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 origin-bottom scale-y-0 bg-[#ec4895] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
+            className="pointer-events-none absolute inset-0 z-0 origin-bottom scale-y-0 bg-[var(--archive-accent)] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
           />
           <svg
             viewBox="0 0 24 24"
@@ -248,11 +269,11 @@ export function ArchiveClient() {
           onClick={toggleTheme}
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           aria-pressed={!isDark}
-          className="group relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md border-2 border-[#ec4895] bg-[#333977] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-transform duration-200 ease-out hover:-translate-y-1 sm:px-4"
+          className="group relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md border-2 border-[var(--archive-accent)] bg-[var(--archive-btn-bg)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-all duration-200 ease-out hover:-translate-y-1 hover:text-[var(--archive-btn-hover-fg)] focus-visible:text-[var(--archive-btn-hover-fg)] sm:px-4"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 origin-bottom scale-y-0 bg-[#ec4895] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
+            className="pointer-events-none absolute inset-0 z-0 origin-bottom scale-y-0 bg-[var(--archive-accent)] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
           />
           <span className="relative z-10 h-4 w-4 shrink-0" aria-hidden="true">
             <svg
@@ -326,20 +347,16 @@ export function ArchiveClient() {
                 aria-pressed={isActive}
                 className={`interactive-snappy inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border-2 px-3.5 py-2 text-xs font-bold tracking-wide sm:text-sm ${
                   isActive
-                    ? "border-[#ec4895] bg-[#ec4895] text-white"
-                    : isDark
-                      ? "border-[#ec4895] bg-[#272a43] text-[#f1f1f1] hover:border-[#ec4895] hover:bg-[#3a2544]"
-                      : "border-[#ec4895] bg-white text-[#333977] hover:border-[#ec4895] hover:bg-[#fdf2f7] hover:text-[#c01e6b]"
+                    ? "border-[var(--archive-filter-active-bg)] bg-[var(--archive-filter-active-bg)] text-[var(--archive-filter-active-fg)]"
+                    : "border-[var(--archive-accent)] bg-[var(--archive-pill-bg)] text-[var(--archive-ink)] hover:border-[var(--archive-accent)] hover:bg-[var(--archive-pill-hover-bg)] hover:text-[var(--archive-accent-text)]"
                 }`}
               >
                 <span>{filter.label}</span>
                 <span
                   className={`rounded px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
                     isActive
-                      ? "bg-black/25 text-white"
-                      : isDark
-                        ? "bg-[#1f2135] text-[#ec4895]"
-                        : "bg-[#f5f6fb] text-[#c01e6b]"
+                      ? "bg-black/20 text-[var(--archive-filter-active-fg)]"
+                      : "bg-[var(--archive-surface)] text-[var(--archive-accent-text)]"
                   }`}
                 >
                   {count}
@@ -370,11 +387,7 @@ export function ArchiveClient() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className={`interactive-snappy inline-flex min-h-[44px] cursor-pointer items-center rounded-md border-2 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider ${
-                isDark
-                  ? "border-[#ec4895] bg-transparent text-[#ec4895] hover:bg-[#ec4895] hover:text-white"
-                  : "border-[#c01e6b] bg-transparent text-[#c01e6b] hover:border-[#ec4895] hover:bg-[#ec4895] hover:text-white"
-              }`}
+              className="interactive-snappy inline-flex min-h-[44px] cursor-pointer items-center rounded-md border-2 border-[var(--archive-accent-text)] bg-transparent px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--archive-accent-text)] hover:border-[var(--archive-filter-active-bg)] hover:bg-[var(--archive-filter-active-bg)] hover:text-[var(--archive-filter-active-fg)]"
             >
               Clear filters
             </button>
@@ -383,19 +396,13 @@ export function ArchiveClient() {
       </header>
 
       {/* Main Diagonal-Striped Archive Catalog */}
-      <main
-        className={`bg-stripes-archive border-t-2 py-10 sm:py-14 ${
-          isDark ? "border-[#ec4895]/40" : "border-[#333977]/20"
-        }`}
-      >
+      <main className="bg-stripes-archive border-t-2 border-[var(--archive-divider)] py-10 sm:py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
           {visibleFlatItems.length === 0 ? (
             <section
               role="status"
               aria-live="polite"
-              className={`mx-auto my-8 max-w-lg rounded-lg border-2 border-[#ec4895] p-8 text-center ${
-                isDark ? "bg-[#1f2135]" : "bg-white"
-              }`}
+              className="mx-auto my-8 max-w-lg rounded-lg border-2 border-[var(--archive-accent)] bg-[var(--archive-surface)] p-8 text-center"
             >
               <h2 className="text-xl font-black uppercase tracking-wide text-[var(--archive-heading)] sm:text-2xl">
                 No Matching Works
@@ -410,7 +417,7 @@ export function ArchiveClient() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="interactive-snappy mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-md border-2 border-[#ec4895] bg-[#ec4895] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:-translate-y-0.5"
+                className="interactive-snappy mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-md border-2 border-[var(--archive-filter-active-bg)] bg-[var(--archive-filter-active-bg)] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--archive-filter-active-fg)] hover:-translate-y-0.5"
               >
                 Clear filters
               </button>
@@ -424,22 +431,14 @@ export function ArchiveClient() {
                   className="flex flex-col gap-4 lg:flex-row lg:gap-10"
                 >
                   {/* Sticky Year Sidebar (Desktop) / Horizontal Year Divider (Mobile & Tablet) */}
-                  <div
-                    className={`flex items-baseline justify-between border-b-2 pb-2.5 lg:sticky lg:top-24 lg:block lg:w-28 lg:shrink-0 lg:self-start lg:border-b-0 lg:pb-0 ${
-                      isDark ? "border-[#ec4895]/60" : "border-[#333977]/25"
-                    }`}
-                  >
+                  <div className="flex items-baseline justify-between border-b-2 border-[var(--archive-divider)] pb-2.5 lg:sticky lg:top-24 lg:block lg:w-28 lg:shrink-0 lg:self-start lg:border-b-0 lg:pb-0">
                     <h2
                       id={`archive-year-${group.year}`}
                       className="text-3xl font-black tracking-tight text-[var(--archive-accent-text)] tabular-nums sm:text-4xl"
                     >
                       {group.year}
                     </h2>
-                    <p
-                      className={`text-xs font-bold uppercase tracking-wider tabular-nums lg:mt-1 ${
-                        isDark ? "text-[#f1f1f1]" : "text-[#333977]"
-                      }`}
-                    >
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--archive-ink)] tabular-nums lg:mt-1">
                       {group.items.length}{" "}
                       {group.items.length === 1 ? "work" : "works"}
                     </p>
@@ -467,11 +466,7 @@ export function ArchiveClient() {
                             flexShrink: 1,
                             flexBasis: `calc(${item.ratio} * var(--row-h))`,
                           }}
-                          className={`group interactive-snappy relative min-w-[115px] max-w-full cursor-pointer overflow-hidden rounded-lg border-2 text-left sm:min-w-[140px] ${
-                            isDark
-                              ? "border-[#383c61] bg-[#2a2d47] hover:border-[#ec4895]"
-                              : "border-[#cfd4ea] bg-[#eef0f8] hover:border-[#ec4895]"
-                          }`}
+                          className="group interactive-snappy relative min-w-[115px] max-w-full cursor-pointer overflow-hidden rounded-lg border-2 border-[var(--archive-card-border)] bg-[var(--archive-card-bg)] text-left hover:border-[var(--archive-accent)] sm:min-w-[140px]"
                         >
                           <ProtectedArtworkImage
                             src={item.imgSrc}
@@ -481,7 +476,7 @@ export function ArchiveClient() {
                           />
 
                           {item.videoId && (
-                            <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 rounded border border-[#fde047]/75 bg-[#1a1e4a]/95 px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#fde047]">
+                            <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 rounded border border-[var(--archive-video-accent)]/75 bg-[var(--archive-btn-bg)]/95 px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--archive-video-accent)]">
                               <svg
                                 viewBox="0 0 12 12"
                                 fill="currentColor"

@@ -31,8 +31,8 @@ export interface RouteTransitionContextValue {
 }
 
 const RETURN_STORAGE_KEY = "rentrepy-home-return";
-const COVER_DURATION_MS = 320;
-const REVEAL_DURATION_MS = 340;
+const COVER_DURATION_MS = 650;
+const REVEAL_DURATION_MS = 680;
 
 interface StoredReturnPayload {
   scrollY: number;
@@ -129,11 +129,12 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
 
   const [hasVisitedHomeInSession, setHasVisitedHomeInSession] = useState(false);
   const [phase, setPhase] = useState<IrisPhase>("idle");
-  const [origin, setOrigin] = useState<IrisOrigin>({ x: 0, y: 0 });
   const [clipPath, setClipPath] = useState("circle(0px at 50% 50%)");
-  const [enableTransition, setEnableTransition] = useState(false);
+  const [overlayOpacity, setOverlayOpacity] = useState(1);
+  const [transitionStyle, setTransitionStyle] = useState("none");
 
   const targetPathRef = useRef<string | null>(null);
+  const originRef = useRef<IrisOrigin>({ x: 0, y: 0 });
   const prevPathnameRef = useRef<string>(pathname);
   const timersRef = useRef<number[]>([]);
   const rafsRef = useRef<number[]>([]);
@@ -184,15 +185,16 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     (targetPath: string, nextOrigin: IrisOrigin) => {
       clearScheduled();
       targetPathRef.current = targetPath;
-      setOrigin(nextOrigin);
-      setEnableTransition(false);
+      originRef.current = nextOrigin;
+      setOverlayOpacity(1);
+      setTransitionStyle("none");
       setClipPath(`circle(0px at ${nextOrigin.x}px ${nextOrigin.y}px)`);
       setPhase("covering");
       pauseScroll();
 
       const r1 = window.requestAnimationFrame(() => {
         const r2 = window.requestAnimationFrame(() => {
-          setEnableTransition(true);
+          setTransitionStyle(`clip-path ${COVER_DURATION_MS}ms cubic-bezier(0.7, 0, 0.2, 1)`);
           setClipPath(`circle(150vmax at ${nextOrigin.x}px ${nextOrigin.y}px)`);
         });
         rafsRef.current.push(r2);
@@ -202,13 +204,13 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
       const coverTimer = window.setTimeout(() => {
         setPhase("waiting-route");
         router.push(targetPath);
-      }, COVER_DURATION_MS + 10);
+      }, COVER_DURATION_MS + 20);
       timersRef.current.push(coverTimer);
     },
     [clearScheduled, pauseScroll, router]
   );
 
-  // When target route commits, restore scroll while covered, then contract iris
+  // When target route commits, restore scroll while covered, then cross-fade opacity 1 -> 0
   useEffect(() => {
     if (phase !== "waiting-route") return;
     if (pathname !== targetPathRef.current) return;
@@ -224,22 +226,29 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
           scrollTo(0, { immediate: true });
         }
 
+        const { x, y } = originRef.current;
         setPhase("revealing");
-        setEnableTransition(true);
-        setClipPath(`circle(0px at ${origin.x}px ${origin.y}px)`);
+        setClipPath(`circle(150vmax at ${x}px ${y}px)`);
+        setTransitionStyle(`opacity ${REVEAL_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`);
+
+        const r3 = window.requestAnimationFrame(() => {
+          setOverlayOpacity(0);
+        });
+        rafsRef.current.push(r3);
 
         const doneTimer = window.setTimeout(() => {
           setPhase("idle");
-          setEnableTransition(false);
+          setTransitionStyle("none");
+          setOverlayOpacity(1);
           targetPathRef.current = null;
           resumeScroll();
-        }, REVEAL_DURATION_MS + 10);
+        }, REVEAL_DURATION_MS + 30);
         timersRef.current.push(doneTimer);
       });
       rafsRef.current.push(r2);
     });
     rafsRef.current.push(r1);
-  }, [phase, pathname, origin.x, origin.y, resumeScroll, scrollTo]);
+  }, [phase, pathname, resumeScroll, scrollTo]);
 
   const navigateToArchive = useCallback(
     (nextOrigin?: IrisOrigin) => {
@@ -306,7 +315,6 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
   );
 
   const isTransitioning = phase !== "idle";
-  const transitionDuration = phase === "revealing" ? REVEAL_DURATION_MS : COVER_DURATION_MS;
 
   return (
     <RouteTransitionContext.Provider
@@ -322,15 +330,16 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
       {isTransitioning && (
         <div
           aria-hidden="true"
-          className="pointer-events-auto fixed inset-0 z-[99990] flex items-center justify-center bg-[var(--nav-bg)]"
+          className={`fixed inset-0 z-[99990] flex items-center justify-center bg-[var(--nav-bg)] ${
+            phase === "revealing" ? "pointer-events-none" : "pointer-events-auto"
+          }`}
           style={{
             backgroundImage:
               "repeating-linear-gradient(128deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 16px)",
             clipPath,
-            transition: enableTransition
-              ? `clip-path ${transitionDuration}ms cubic-bezier(0.7, 0, 0.2, 1)`
-              : "none",
-            willChange: "clip-path",
+            opacity: overlayOpacity,
+            transition: transitionStyle,
+            willChange: "clip-path, opacity",
           }}
         >
           <BrandLogo mode="static" className="w-56 max-w-[60vw] text-white opacity-95" />

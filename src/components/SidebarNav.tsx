@@ -283,7 +283,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
         </ul>
 
         {/* Social Media Buttons */}
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-10 flex w-full flex-wrap justify-center gap-3">
           {siteConfig.sidebarSocials.map((social) => (
             <a
               key={social.id}
