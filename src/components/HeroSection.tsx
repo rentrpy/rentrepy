@@ -178,7 +178,7 @@ export function HeroSection({
       ref={sectionRef}
       id="home"
       aria-label="Hero showcase"
-      className={`bg-stripes-hero relative flex h-dvh-screen min-h-dvh-screen w-full overflow-hidden transition-[padding] duration-300 ease-out ${
+      className={`bg-stripes-hero relative flex h-[clamp(600px,100dvh,1120px)] min-h-[clamp(600px,100dvh,1120px)] w-full overflow-hidden transition-[padding] duration-300 ease-out ${
         isScrolled ? "min-[993px]:pl-[270px]" : "min-[993px]:pl-[300px]"
       }`}
       style={{
@@ -252,14 +252,14 @@ export function HeroSection({
 
       <style>{`
         .hero-layer-blue {
-          width: 70vw;
-          height: 120vh;
+          width: min(70vw, 1300px);
+          height: 120%;
           background-image: var(--main-img);
           background-size: contain;
           background-position: bottom center;
           background-repeat: no-repeat;
           opacity: 0.4;
-          bottom: -5vh;
+          bottom: -5%;
           left: 50%;
           --base-transform: translate(-50%, 0) scale(1.5);
           transform: var(--base-transform) translate(var(--tx, 0px), var(--ty, 0px));
@@ -268,13 +268,13 @@ export function HeroSection({
         }
 
         .hero-layer-red {
-          width: 70vw;
-          height: 110vh;
+          width: min(70vw, 1300px);
+          height: 110%;
           background-image: var(--main-img);
           background-size: contain;
           background-position: bottom center;
           background-repeat: no-repeat;
-          bottom: -10vh;
+          bottom: -10%;
           left: 45%;
           --base-transform: translate(-50%, 0);
           transform: var(--base-transform) translate(var(--tx, 0px), var(--ty, 0px));
@@ -300,7 +300,7 @@ export function HeroSection({
         }
 
         .hero-typewriter {
-          font-size: 19vw;
+          font-size: clamp(4rem, 19vw, 22rem);
           display: inline-block;
           vertical-align: bottom;
           white-space: nowrap;

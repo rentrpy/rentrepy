@@ -174,7 +174,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
         id="main-sidebar"
         aria-label="Primary navigation"
         aria-hidden={!isSidebarExpanded}
-        className={`sidebar fixed top-[15px] left-[15px] z-[90] flex h-[calc(100dvh-30px)] w-[270px] max-w-[calc(100vw-30px)] flex-col overflow-y-auto rounded-2xl border-2 border-white/5 bg-[var(--nav-bg)] px-10 py-12 text-white shadow-[0_10px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] ${
+        className={`sidebar fixed top-[15px] left-[15px] z-[90] flex h-[min(calc(100dvh-30px),980px)] w-[270px] max-w-[calc(100vw-30px)] flex-col overflow-y-auto rounded-2xl border-2 border-white/5 bg-[var(--nav-bg)] px-10 py-12 text-white shadow-[0_10px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] ${
           !isDesktop ? "pt-[100px]" : ""
         } ${
           isSidebarExpanded

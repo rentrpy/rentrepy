@@ -15,8 +15,12 @@ export function GallerySection() {
   const { isOpen: isLightboxOpen, openLightbox } = useLightbox();
   const { navigateToArchive } = useRouteTransition();
   const featuredItems = useMemo(() => getFeaturedSliderArtworks(), []);
-  // 2x cloned items (9 * 2 = 18 items) for seamless horizontal looping
-  const clonedItems = useMemo(() => [...featuredItems, ...featuredItems], [featuredItems]);
+  const [repeatSets, setRepeatSets] = useState(2);
+  // Dynamically cloned items (2x = 18 on normal viewports, 3x+ on ultrawide/zoomed-out)
+  const clonedItems = useMemo(
+    () => Array.from({ length: repeatSets }, () => featuredItems).flat(),
+    [featuredItems, repeatSets]
+  );
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const sliderContainerRef = useRef<HTMLDivElement | null>(null);
@@ -59,6 +63,11 @@ export function GallerySection() {
     const gap = parseFloat(window.getComputedStyle(track).gap) || 32;
     jumpDistanceRef.current = itemWidth + gap;
     setWidthRef.current = jumpDistanceRef.current * featuredItems.length;
+
+    if (setWidthRef.current > 0 && typeof window !== "undefined") {
+      const needed = Math.max(2, Math.ceil(window.innerWidth / setWidthRef.current) + 1);
+      setRepeatSets((prev) => (prev === needed ? prev : needed));
+    }
   }, [featuredItems.length]);
 
   useEffect(() => {
@@ -299,10 +308,10 @@ export function GallerySection() {
             style={{ animationPlayState: marqueesPaused ? "paused" : "running" }}
           >
             <span className="px-2 text-lg font-medium uppercase tracking-[2px] whitespace-nowrap sm:text-[1.2rem]">
-              {siteConfig.marquees.skillsTop} {siteConfig.marquees.skillsTop}{" "}
+              {`${siteConfig.marquees.skillsTop} `.repeat(6)}
             </span>
             <span className="px-2 text-lg font-medium uppercase tracking-[2px] whitespace-nowrap sm:text-[1.2rem]">
-              {siteConfig.marquees.skillsTop} {siteConfig.marquees.skillsTop}{" "}
+              {`${siteConfig.marquees.skillsTop} `.repeat(6)}
             </span>
           </div>
         </div>
@@ -313,10 +322,10 @@ export function GallerySection() {
             style={{ animationPlayState: marqueesPaused ? "paused" : "running" }}
           >
             <span className="px-2 text-[2.5rem] font-black uppercase whitespace-nowrap sm:text-[3.5rem]">
-              {`${siteConfig.marquees.identityScripts} `.repeat(4)}
+              {`${siteConfig.marquees.identityScripts} `.repeat(8)}
             </span>
             <span className="px-2 text-[2.5rem] font-black uppercase whitespace-nowrap sm:text-[3.5rem]">
-              {`${siteConfig.marquees.identityScripts} `.repeat(4)}
+              {`${siteConfig.marquees.identityScripts} `.repeat(8)}
             </span>
           </div>
         </div>
@@ -327,10 +336,10 @@ export function GallerySection() {
             style={{ animationPlayState: marqueesPaused ? "paused" : "running" }}
           >
             <span className="px-2 text-lg font-medium uppercase tracking-[2px] whitespace-nowrap sm:text-[1.2rem]">
-              {siteConfig.marquees.skillsBottom} {siteConfig.marquees.skillsBottom}{" "}
+              {`${siteConfig.marquees.skillsBottom} `.repeat(6)}
             </span>
             <span className="px-2 text-lg font-medium uppercase tracking-[2px] whitespace-nowrap sm:text-[1.2rem]">
-              {siteConfig.marquees.skillsBottom} {siteConfig.marquees.skillsBottom}{" "}
+              {`${siteConfig.marquees.skillsBottom} `.repeat(6)}
             </span>
           </div>
         </div>
@@ -340,7 +349,7 @@ export function GallerySection() {
       <div className="relative overflow-hidden bg-[var(--bg-color)] py-16 sm:py-28">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[0.25em] -left-[0.15em] z-0 text-[24vw] font-black leading-[0.8] whitespace-nowrap text-[var(--nav-bg)] opacity-[0.07] select-none"
+          className="pointer-events-none absolute -bottom-[0.25em] -left-[0.15em] z-0 text-[clamp(5rem,24vw,24rem)] font-black leading-[0.8] whitespace-nowrap text-[var(--nav-bg)] opacity-[0.07] select-none"
         >
           GALLERY
         </span>

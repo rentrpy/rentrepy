@@ -80,7 +80,8 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
       const viewportHeight = window.innerHeight;
       if (rect.top < viewportHeight && rect.bottom > 0) {
         const scrollProgress = viewportHeight - rect.top;
-        const offset = `${(scrollProgress * -0.5).toFixed(2)}px`;
+        const clampedOffset = Math.max(-1200, Math.min(1200, scrollProgress * -0.5));
+        const offset = `${clampedOffset.toFixed(2)}px`;
         marqueeTop?.style.setProperty("--scroll-offset", offset);
         marqueeInverse?.style.setProperty("--scroll-offset", offset);
       }
@@ -173,7 +174,8 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
     [scrollTo]
   );
 
-  const marqueeText = `${siteConfig.marquees.contactRibbon} `.repeat(13);
+  const marqueeText = `${siteConfig.marquees.contactRibbon} `.repeat(36);
+  const marqueeInverseText = `${siteConfig.marquees.contactRibbon} `.repeat(60);
   const showBackToTop = isScrolled && !isMenuOpen;
 
   return (
@@ -183,29 +185,31 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
         id="links"
         data-surface="dark"
         aria-labelledby="contact-heading"
-        className="bg-stripes-contact relative z-20 flex min-h-[70dvh] flex-col items-center justify-center overflow-hidden px-6 py-24 text-center text-white sm:px-8"
+        className="bg-stripes-contact relative z-20 flex min-h-[clamp(480px,70dvh,720px)] flex-col items-center justify-start overflow-hidden pt-0 pb-16 text-center text-white sm:pb-20"
       >
         {/* Dual Opposing Contact Marquees */}
         <div
           aria-hidden="true"
-          className="pointer-events-none mb-12 w-full shrink-0 overflow-hidden py-4 select-none sm:mb-20"
+          className="pointer-events-none flex w-full shrink-0 flex-col gap-1 overflow-hidden pt-2 pb-4 select-none"
         >
           <div
             ref={marqueeTopRef}
-            className="contact-scroll-marquee absolute top-[0.2em] left-0 flex whitespace-nowrap text-[2.5rem] font-black uppercase tracking-[5px] text-transparent sm:text-[4rem]"
+            className="contact-scroll-marquee flex w-max whitespace-nowrap text-[2.5rem] font-black uppercase leading-none tracking-[5px] text-transparent sm:text-[4rem]"
           >
             <span>{marqueeText}</span>
           </div>
-          <div
-            ref={marqueeInverseRef}
-            className="contact-scroll-marquee-inverse absolute top-[5em] left-0 flex whitespace-nowrap text-base font-black uppercase tracking-[5px] text-transparent"
-          >
-            <span>{marqueeText}</span>
+          <div className="w-full overflow-hidden rotate-180">
+            <div
+              ref={marqueeInverseRef}
+              className="contact-scroll-marquee-inverse flex w-max whitespace-nowrap text-base font-black uppercase leading-none tracking-[5px] text-transparent"
+            >
+              <span>{marqueeInverseText}</span>
+            </div>
           </div>
         </div>
 
         {/* Contact Copy & Links */}
-        <div className="relative z-10 flex flex-col items-center">
+        <div className="contact-content relative z-10 my-auto mt-10 flex flex-col items-center px-6 sm:mt-14 sm:px-8">
           <h2
             id="contact-heading"
             className="mb-4 text-4xl font-black uppercase tracking-[2px] text-[var(--bg-color)] sm:text-5xl"
@@ -305,14 +309,14 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
       <style>{`
         .contact-scroll-marquee {
           -webkit-text-stroke: 2px rgba(255, 255, 255, 0.89);
-          transform: translateX(calc(-30% + var(--scroll-offset, 0px)));
+          transform: translateX(calc(-25% + var(--scroll-offset, 0px)));
           will-change: transform;
           contain: paint;
         }
 
         .contact-scroll-marquee-inverse {
           -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.89);
-          transform: rotate(180deg) translateX(calc(30% + var(--scroll-offset, 0px)));
+          transform: translateX(calc(-25% + var(--scroll-offset, 0px)));
           will-change: transform;
           contain: paint;
         }
@@ -334,10 +338,10 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
 
         @media (prefers-reduced-motion: reduce) {
           .contact-scroll-marquee {
-            transform: translateX(-10%) !important;
+            transform: translateX(-25%) !important;
           }
           .contact-scroll-marquee-inverse {
-            transform: rotate(180deg) translateX(10%) !important;
+            transform: translateX(-25%) !important;
           }
         }
       `}</style>

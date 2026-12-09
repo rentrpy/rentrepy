@@ -29,7 +29,8 @@ export function AboutSection() {
       const viewportHeight = window.innerHeight;
       if (rect.top < viewportHeight && rect.bottom > 0) {
         const scrollProgress = viewportHeight - rect.top;
-        marqueeEl.style.setProperty("--scroll-offset", `${(scrollProgress * 0.5).toFixed(2)}px`);
+        const clampedOffset = Math.max(-1200, Math.min(1200, scrollProgress * 0.5));
+        marqueeEl.style.setProperty("--scroll-offset", `${clampedOffset.toFixed(2)}px`);
       }
     };
 
@@ -58,7 +59,7 @@ export function AboutSection() {
     };
   }, []);
 
-  const marqueePhrase = `${siteConfig.marquees.aboutRibbon} `.repeat(14);
+  const marqueePhrase = `${siteConfig.marquees.aboutRibbon} `.repeat(36);
 
   return (
     <section
@@ -66,7 +67,7 @@ export function AboutSection() {
       id="profile"
       data-surface="dark"
       aria-labelledby="profile-heading"
-      className="relative z-20 flex min-h-dvh-screen h-auto flex-col items-center overflow-hidden bg-[var(--nav-bg)] pb-16 text-white sm:pb-20"
+      className="relative z-20 flex min-h-[min(100dvh,960px)] h-auto flex-col items-center overflow-hidden bg-[var(--nav-bg)] pb-16 text-white sm:pb-20"
     >
       {/* Scroll-Linked Marquee Ribbon */}
       <div
@@ -75,7 +76,7 @@ export function AboutSection() {
       >
         <div
           ref={marqueeRef}
-          className="about-scroll-marquee flex whitespace-nowrap text-[2.5rem] font-black uppercase tracking-[5px] text-transparent sm:text-[4rem]"
+          className="about-scroll-marquee flex w-max whitespace-nowrap text-[2.5rem] font-black uppercase tracking-[5px] text-transparent sm:text-[4rem]"
         >
           <span>{marqueePhrase}</span>
         </div>
@@ -163,7 +164,7 @@ export function AboutSection() {
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[0.25em] -left-[0.15em] z-0 text-[24vw] font-black leading-[0.8] whitespace-nowrap text-white opacity-[0.07] select-none"
+        className="pointer-events-none absolute -bottom-[0.25em] -left-[0.15em] z-0 text-[clamp(5rem,24vw,24rem)] font-black leading-[0.8] whitespace-nowrap text-white opacity-[0.07] select-none"
       >
         PROFILE
       </span>
@@ -171,14 +172,8 @@ export function AboutSection() {
       <style>{`
         .about-scroll-marquee {
           -webkit-text-stroke: 2px #ffffff;
-          transform: translateX(calc(-30% + var(--scroll-offset, 0px)));
+          transform: translateX(calc(-25% + var(--scroll-offset, 0px)));
           will-change: transform;
-        }
-
-        @media (max-width: 992px) {
-          .about-scroll-marquee {
-            transform: translateX(calc(-120% + var(--scroll-offset, 0px)));
-          }
         }
 
         @media (max-width: 600px) {
