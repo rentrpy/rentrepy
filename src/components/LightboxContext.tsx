@@ -1,0 +1,77 @@
+"use client";
+
+import { createContext, useCallback, useContext, useState } from "react";
+import type { ArtworkItem } from "@/data/artworks";
+import { ArtworkLightbox } from "./ArtworkLightbox";
+
+export interface LightboxContextValue {
+  isOpen: boolean;
+  items: ArtworkItem[];
+  currentIndex: number;
+  currentItem: ArtworkItem | null;
+  openLightbox: (items: ArtworkItem[], startIndex: number) => void;
+  closeLightbox: () => void;
+  nextItem: () => void;
+  prevItem: () => void;
+}
+
+const LightboxContext = createContext<LightboxContextValue>({
+  isOpen: false,
+  items: [],
+  currentIndex: 0,
+  currentItem: null,
+  openLightbox: () => {},
+  closeLightbox: () => {},
+  nextItem: () => {},
+  prevItem: () => {},
+});
+
+export function LightboxProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<ArtworkItem[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const openLightbox = useCallback((nextItems: ArtworkItem[], startIndex: number) => {
+    if (nextItems.length === 0) return;
+    const clampedIndex = Math.max(0, Math.min(startIndex, nextItems.length - 1));
+    setItems(nextItems);
+    setCurrentIndex(clampedIndex);
+    setIsOpen(true);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
+  const nextItem = useCallback(() => {
+    setCurrentIndex((prev) => (items.length > 0 ? (prev + 1) % items.length : 0));
+  }, [items.length]);
+
+  const prevItem = useCallback(() => {
+    setCurrentIndex((prev) => (items.length > 0 ? (prev - 1 + items.length) % items.length : 0));
+  }, [items.length]);
+
+  const currentItem = isOpen && items[currentIndex] ? items[currentIndex] : null;
+
+  return (
+    <LightboxContext.Provider
+      value={{
+        isOpen,
+        items,
+        currentIndex,
+        currentItem,
+        openLightbox,
+        closeLightbox,
+        nextItem,
+        prevItem,
+      }}
+    >
+      {children}
+      <ArtworkLightbox />
+    </LightboxContext.Provider>
+  );
+}
+
+export function useLightbox(): LightboxContextValue {
+  return useContext(LightboxContext);
+}
