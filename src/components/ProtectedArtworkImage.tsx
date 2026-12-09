@@ -71,6 +71,7 @@ export function ProtectedArtworkImage({
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
+      {status === "loading" && <span aria-hidden="true" className="artwork-shimmer" />}
       <img
         ref={imgRef}
         src={src}

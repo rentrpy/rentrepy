@@ -9,6 +9,7 @@ import { useToast } from "./ToastProvider";
 export interface ContactFooterProps {
   isScrolled: boolean;
   isMenuOpen: boolean;
+  onTriggerEasterEgg: () => void;
 }
 
 function ContactSocialIcon({ id }: { id: SocialLink["id"] }) {
@@ -46,7 +47,7 @@ function ContactSocialIcon({ id }: { id: SocialLink["id"] }) {
   }
 }
 
-export function ContactFooter({ isScrolled, isMenuOpen }: ContactFooterProps) {
+export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: ContactFooterProps) {
   const { scrollTo } = useLenis();
   const { showToast } = useToast();
 
@@ -151,19 +152,13 @@ export function ContactFooter({ isScrolled, isMenuOpen }: ContactFooterProps) {
 
     if (clickCountRef.current >= 10) {
       clickCountRef.current = 0;
-      const root = document.documentElement;
-      if (root.getAttribute("data-theme") === "bonus") {
-        root.removeAttribute("data-theme");
-      } else {
-        root.setAttribute("data-theme", "bonus");
-      }
-      scrollTo(0, { duration: 1.5 });
+      onTriggerEasterEgg();
     } else {
       clickTimerRef.current = window.setTimeout(() => {
         clickCountRef.current = 0;
       }, 1000);
     }
-  }, [scrollTo]);
+  }, [onTriggerEasterEgg]);
 
   const handleUnavailableEmail = useCallback(() => {
     // TODO: Wire direct contact email or commission inquiry form when available
@@ -231,11 +226,11 @@ export function ContactFooter({ isScrolled, isMenuOpen }: ContactFooterProps) {
                     onClick={handleUnavailableEmail}
                     aria-label={`${link.label} (Coming soon)`}
                     title={`${link.label} (Unavailable at the moment)`}
-                    className="group relative flex h-[50px] w-[50px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--hl-text-dark)] bg-transparent text-[var(--hl-text-dark)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-[#1a1e4a]"
+                    className="group relative flex h-[50px] w-[50px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-text-dark)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                      className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
                     />
                     <ContactSocialIcon id={link.id} />
                   </button>
@@ -250,11 +245,11 @@ export function ContactFooter({ isScrolled, isMenuOpen }: ContactFooterProps) {
                   rel="noreferrer"
                   aria-label={link.label}
                   title={link.label}
-                  className="group relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--hl-text-dark)] bg-transparent text-[var(--hl-text-dark)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-[#1a1e4a]"
+                  className="group relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-text-dark)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                    className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
                   />
                   <ContactSocialIcon id={link.id} />
                 </a>
@@ -325,7 +320,7 @@ export function ContactFooter({ isScrolled, isMenuOpen }: ContactFooterProps) {
         @media (hover: hover) {
           .back-to-top-btn:hover {
             width: 140px;
-            background-color: var(--hl-text-light);
+            background-color: var(--hl-color);
           }
           .back-to-top-btn:hover .back-to-top-icon {
             transform: translateY(-200%);

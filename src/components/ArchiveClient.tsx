@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLightbox } from "@/components/LightboxContext";
 import { ProtectedArtworkImage } from "@/components/ProtectedArtworkImage";
+import { useRouteTransition } from "@/components/RouteTransitionProvider";
 import {
   type ArtworkItem,
   type ArtworkTag,
@@ -61,6 +62,7 @@ function matchesAllTags(item: ArtworkItem, tags: ArtworkTag[]): boolean {
 export function ArchiveClient() {
   const searchParams = useSearchParams();
   const { openLightbox } = useLightbox();
+  const { navigateToHome } = useRouteTransition();
 
   const tagsParam = searchParams.get("tags");
   const [selectedTags, setSelectedTags] = useState<ArtworkTag[]>(() =>
@@ -212,12 +214,19 @@ export function ArchiveClient() {
         <Link
           href="/"
           aria-label="Back to home page"
-          className={`interactive-snappy inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border-2 px-3.5 py-2 text-xs font-bold uppercase tracking-wider sm:px-4 ${
-            isDark
-              ? "border-[#ec4895] bg-[#333977] text-white hover:border-[#c01e6b] hover:bg-[#c01e6b]"
-              : "border-[#333977] bg-[#333977] text-white hover:border-[#c01e6b] hover:bg-[#c01e6b]"
-          }`}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+              return;
+            }
+            e.preventDefault();
+            navigateToHome({ x: e.clientX, y: e.clientY });
+          }}
+          className="group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 overflow-hidden rounded-md border-2 border-[#ec4895] bg-[#333977] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-transform duration-200 ease-out hover:-translate-y-1 sm:px-4"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 origin-bottom scale-y-0 bg-[#ec4895] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
+          />
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -225,13 +234,13 @@ export function ArchiveClient() {
             strokeWidth={2.25}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-4 w-4 shrink-0"
+            className="relative z-10 h-4 w-4 shrink-0"
             aria-hidden="true"
           >
             <path d="M19 12H5" />
             <path d="M12 19l-7-7 7-7" />
           </svg>
-          <span>Home</span>
+          <span className="relative z-10">Home</span>
         </Link>
 
         <button
@@ -239,13 +248,13 @@ export function ArchiveClient() {
           onClick={toggleTheme}
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           aria-pressed={!isDark}
-          className={`interactive-snappy inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-md border-2 px-3.5 py-2 text-xs font-bold uppercase tracking-wider sm:px-4 ${
-            isDark
-              ? "border-[#ec4895] bg-[#333977] text-white hover:border-[#c01e6b] hover:bg-[#c01e6b]"
-              : "border-[#333977] bg-[#333977] text-white hover:border-[#c01e6b] hover:bg-[#c01e6b]"
-          }`}
+          className="group relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md border-2 border-[#ec4895] bg-[#333977] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-transform duration-200 ease-out hover:-translate-y-1 sm:px-4"
         >
-          {isDark ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 origin-bottom scale-y-0 bg-[#ec4895] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
+          />
+          <span className="relative z-10 h-4 w-4 shrink-0" aria-hidden="true">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -253,8 +262,9 @@ export function ArchiveClient() {
               strokeWidth={2.25}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="h-4 w-4 shrink-0"
-              aria-hidden="true"
+              className={`absolute inset-0 h-4 w-4 transition-all duration-300 ease-out ${
+                isDark ? "scale-100 rotate-0 opacity-100" : "scale-50 rotate-90 opacity-0"
+              }`}
             >
               <circle cx="12" cy="12" r="4" />
               <path d="M12 2v2" />
@@ -266,7 +276,6 @@ export function ArchiveClient() {
               <path d="M6.34 17.66l-1.41 1.41" />
               <path d="M19.07 4.93l-1.41 1.41" />
             </svg>
-          ) : (
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -274,13 +283,14 @@ export function ArchiveClient() {
               strokeWidth={2.25}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="h-4 w-4 shrink-0"
-              aria-hidden="true"
+              className={`absolute inset-0 h-4 w-4 transition-all duration-300 ease-out ${
+                !isDark ? "scale-100 rotate-0 opacity-100" : "scale-50 -rotate-90 opacity-0"
+              }`}
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
-          )}
-          <span>{isDark ? "Light" : "Dark"}</span>
+          </span>
+          <span className="relative z-10">{isDark ? "Light" : "Dark"}</span>
         </button>
       </nav>
 
@@ -316,19 +326,19 @@ export function ArchiveClient() {
                 aria-pressed={isActive}
                 className={`interactive-snappy inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border-2 px-3.5 py-2 text-xs font-bold tracking-wide sm:text-sm ${
                   isActive
-                    ? "border-[#c01e6b] bg-[#c01e6b] text-white"
+                    ? "border-[#ec4895] bg-[#ec4895] text-white"
                     : isDark
-                      ? "border-[#ec4895] bg-[#272a43] text-[#f1f1f1] hover:border-[#ff85be] hover:bg-[#3a2544]"
-                      : "border-[#ec4895] bg-white text-[#333977] hover:border-[#c01e6b] hover:bg-[#fdf2f7] hover:text-[#c01e6b]"
+                      ? "border-[#ec4895] bg-[#272a43] text-[#f1f1f1] hover:border-[#ec4895] hover:bg-[#3a2544]"
+                      : "border-[#ec4895] bg-white text-[#333977] hover:border-[#ec4895] hover:bg-[#fdf2f7] hover:text-[#c01e6b]"
                 }`}
               >
                 <span>{filter.label}</span>
                 <span
                   className={`rounded px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
                     isActive
-                      ? "bg-[#8a124b] text-white"
+                      ? "bg-black/25 text-white"
                       : isDark
-                        ? "bg-[#1f2135] text-[#ff85be]"
+                        ? "bg-[#1f2135] text-[#ec4895]"
                         : "bg-[#f5f6fb] text-[#c01e6b]"
                   }`}
                 >
@@ -362,8 +372,8 @@ export function ArchiveClient() {
               onClick={handleClearFilters}
               className={`interactive-snappy inline-flex min-h-[44px] cursor-pointer items-center rounded-md border-2 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider ${
                 isDark
-                  ? "border-[#ff85be] bg-transparent text-[#ff85be] hover:border-[#c01e6b] hover:bg-[#c01e6b] hover:text-white"
-                  : "border-[#c01e6b] bg-transparent text-[#c01e6b] hover:bg-[#c01e6b] hover:text-white"
+                  ? "border-[#ec4895] bg-transparent text-[#ec4895] hover:bg-[#ec4895] hover:text-white"
+                  : "border-[#c01e6b] bg-transparent text-[#c01e6b] hover:border-[#ec4895] hover:bg-[#ec4895] hover:text-white"
               }`}
             >
               Clear filters
@@ -400,7 +410,7 @@ export function ArchiveClient() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="interactive-snappy mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-md bg-[#c01e6b] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#9c1656]"
+                className="interactive-snappy mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-md border-2 border-[#ec4895] bg-[#ec4895] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:-translate-y-0.5"
               >
                 Clear filters
               </button>
@@ -444,7 +454,10 @@ export function ArchiveClient() {
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => openLightbox(visibleFlatItems, flatIndex)}
+                          onClick={(event) => {
+                            const rect = event.currentTarget.getBoundingClientRect();
+                            openLightbox(visibleFlatItems, flatIndex, rect);
+                          }}
                           aria-label={`View ${item.title}${
                             item.videoId ? " (Video)" : ""
                           } from ${item.year}`}
@@ -456,8 +469,8 @@ export function ArchiveClient() {
                           }}
                           className={`group interactive-snappy relative min-w-[115px] max-w-full cursor-pointer overflow-hidden rounded-lg border-2 text-left sm:min-w-[140px] ${
                             isDark
-                              ? "border-[#383c61] bg-[#2a2d47] hover:border-[#ff85be]"
-                              : "border-[#cfd4ea] bg-[#eef0f8] hover:border-[#c01e6b]"
+                              ? "border-[#383c61] bg-[#2a2d47] hover:border-[#ec4895]"
+                              : "border-[#cfd4ea] bg-[#eef0f8] hover:border-[#ec4895]"
                           }`}
                         >
                           <ProtectedArtworkImage

@@ -4,7 +4,7 @@
   --bg-color: #fde047;
   --hl-color: #ec4895;
   --hl-text-light: #c01e6b;
-  --hl-text-dark: #ff85be;
+  --hl-text-dark: #ec4895;
   --nav-bg: #333977;
   --social-color: #ec4895;
   --social-color2: #5fc7ff;
@@ -22,8 +22,8 @@
   --archive-surface: #1f2135;
   --archive-ink: #f1f1f1;
   --archive-heading: #fde047;
-  --archive-accent-text: #ff85be;
-  --archive-filter-active-bg: #c01e6b;
+  --archive-accent-text: #ec4895;
+  --archive-filter-active-bg: #ec4895;
   --archive-filter-active-fg: #ffffff;
   --archive-stripe: rgba(255, 255, 255, 0.05);
 }
@@ -44,8 +44,8 @@
   --archive-surface: #1f2135;
   --archive-ink: #f1f1f1;
   --archive-heading: #fde047;
-  --archive-accent-text: #ff85be;
-  --archive-filter-active-bg: #c01e6b;
+  --archive-accent-text: #ec4895;
+  --archive-filter-active-bg: #ec4895;
   --archive-filter-active-fg: #ffffff;
   --archive-stripe: rgba(255, 255, 255, 0.05);
 }
@@ -55,7 +55,7 @@
   --archive-ink: #333977;
   --archive-heading: #333977;
   --archive-accent-text: #c01e6b;
-  --archive-filter-active-bg: #c01e6b;
+  --archive-filter-active-bg: #ec4895;
   --archive-filter-active-fg: #ffffff;
   --archive-stripe: rgba(0, 0, 0, 0.12);
 }
@@ -181,6 +181,39 @@ body::before {
   animation: ripple-expand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* GPU-composited artwork loading shimmer (unmounted on load/error) */
+@keyframes artwork-shimmer-slide {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.artwork-shimmer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.artwork-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+  animation: artwork-shimmer-slide 1.35s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* Reduced motion safeguard */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -194,5 +227,11 @@ body::before {
 
   .click-ripple-slot {
     display: none !important;
+  }
+
+  .artwork-shimmer::after {
+    animation: none !important;
+    transform: none;
+    background: none;
   }
 }

@@ -7,9 +7,14 @@ import { useLenis } from "./LenisProvider";
 export interface HeroSectionProps {
   splashFinished: boolean;
   isScrolled: boolean;
+  isBonusTheme?: boolean;
 }
 
-export function HeroSection({ splashFinished, isScrolled }: HeroSectionProps) {
+export function HeroSection({
+  splashFinished,
+  isScrolled,
+  isBonusTheme = false,
+}: HeroSectionProps) {
   const { scrollTo } = useLenis();
   const sectionRef = useRef<HTMLElement | null>(null);
   const blueLayerRef = useRef<HTMLDivElement | null>(null);
@@ -178,7 +183,7 @@ export function HeroSection({ splashFinished, isScrolled }: HeroSectionProps) {
       }`}
       style={{
         isolation: "isolate",
-        ...(useHeroFallback
+        ...(useHeroFallback && !isBonusTheme
           ? ({ "--main-img": `url("${siteConfig.heroFallback}")` } as React.CSSProperties)
           : undefined),
       }}

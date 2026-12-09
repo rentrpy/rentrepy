@@ -6,12 +6,14 @@ import { getFeaturedSliderArtworks } from "@/data/artworks";
 import { siteConfig } from "@/data/siteConfig";
 import { useLightbox } from "./LightboxContext";
 import { ProtectedArtworkImage } from "./ProtectedArtworkImage";
+import { useRouteTransition } from "./RouteTransitionProvider";
 
 const BASE_SPEED = 1;
 const DRAG_CLICK_THRESHOLD_PX = 6;
 
 export function GallerySection() {
   const { isOpen: isLightboxOpen, openLightbox } = useLightbox();
+  const { navigateToArchive } = useRouteTransition();
   const featuredItems = useMemo(() => getFeaturedSliderArtworks(), []);
   // 2x cloned items (9 * 2 = 18 items) for seamless horizontal looping
   const clonedItems = useMemo(() => [...featuredItems, ...featuredItems], [featuredItems]);
@@ -269,13 +271,17 @@ export function GallerySection() {
     }, 400);
   };
 
-  const handleCardClick = (index: number) => {
+  const handleCardClick = (index: number, event: React.MouseEvent<HTMLButtonElement>) => {
     if (maxDragDistanceRef.current > DRAG_CLICK_THRESHOLD_PX) {
       maxDragDistanceRef.current = 0;
       return;
     }
     if (featuredItems.length === 0) return;
-    openLightbox(featuredItems, index % featuredItems.length);
+    openLightbox(
+      featuredItems,
+      index % featuredItems.length,
+      event.currentTarget.getBoundingClientRect()
+    );
   };
 
   const marqueesPaused = !isVisible || isLightboxOpen;
@@ -358,7 +364,7 @@ export function GallerySection() {
                   key={`${item.id}-${index}`}
                   ref={index === 0 ? firstCardRef : undefined}
                   type="button"
-                  onClick={() => handleCardClick(index)}
+                  onClick={(e) => handleCardClick(index, e)}
                   aria-label={`View ${item.title} (${item.year})`}
                   className="group relative h-[260px] w-[260px] shrink-0 cursor-pointer overflow-hidden rounded-lg border-0 bg-white p-0 text-left transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-2 hover:border-4 hover:border-[var(--hl-color)] hover:shadow-[0_0_20px_rgba(236,72,149,0.4)] md:h-[400px] md:w-[400px]"
                 >
@@ -377,7 +383,7 @@ export function GallerySection() {
             type="button"
             onClick={handleNextClick}
             aria-label="Next artwork"
-            className="interactive-snappy hidden sm:flex absolute top-1/2 right-8 z-10 h-[65px] w-[65px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--nav-bg)] text-white shadow-[0_4px_15px_rgba(0,0,0,0.18)] hover:scale-110 hover:bg-[var(--hl-text-light)]"
+            className="interactive-snappy hidden sm:flex absolute top-1/2 right-8 z-10 h-[65px] w-[65px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--nav-bg)] text-white shadow-[0_4px_15px_rgba(0,0,0,0.18)] hover:scale-110 hover:bg-[var(--hl-color)]"
           >
             <svg
               viewBox="0 0 24 24"
@@ -398,11 +404,23 @@ export function GallerySection() {
         <div className="relative z-10 mt-16 mb-4 flex justify-center sm:mt-24 sm:mb-8">
           <Link
             href="/archive"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                return;
+              }
+              e.preventDefault();
+              const rect = e.currentTarget.getBoundingClientRect();
+              const hasPointerCoords = e.clientX !== 0 || e.clientY !== 0;
+              navigateToArchive({
+                x: hasPointerCoords ? e.clientX : Math.round(rect.left + rect.width / 2),
+                y: hasPointerCoords ? e.clientY : Math.round(rect.top + rect.height / 2),
+              });
+            }}
             className="group relative inline-flex min-h-[44px] items-center gap-2 overflow-hidden px-8 py-3 text-2xl font-extrabold uppercase tracking-[2px] text-[var(--nav-bg)] no-underline transition-transform duration-200 ease-out hover:-translate-y-2 hover:text-white sm:text-[2rem]"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-text-light)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+              className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
             />
             <span
               aria-hidden="true"

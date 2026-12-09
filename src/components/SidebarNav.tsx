@@ -124,7 +124,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
         } ${
           isOpen
             ? "bg-transparent shadow-none hover:bg-white/10"
-            : "bg-[var(--nav-bg)] shadow-[0_4px_15px_rgba(0,0,0,0.3)] hover:bg-[var(--hl-text-light)]"
+            : "bg-[var(--nav-bg)] shadow-[0_4px_15px_rgba(0,0,0,0.3)] hover:bg-[var(--hl-color)]"
         }`}
       >
         <svg
@@ -222,7 +222,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-text-light)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                  className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
                 />
                 <span
                   aria-hidden="true"
@@ -252,7 +252,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-text-light)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
               />
               <span
                 aria-hidden="true"
@@ -274,7 +274,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
                   <polyline points="15 3 21 3 21 9" />
                   <line x1="10" y1="14" x2="21" y2="3" />
                 </svg>
-                <span className="text-[11px] font-bold tracking-wider text-[var(--hl-text-dark)] group-hover:text-white">
+                <span className="text-[11px] font-bold tracking-wider text-[var(--hl-color)] group-hover:text-white">
                   Soon
                 </span>
               </span>
@@ -282,7 +282,7 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
           </li>
         </ul>
 
-        {/* Social Media Buttons (contrast-safe #ff85be on Indigo) */}
+        {/* Social Media Buttons */}
         <div className="mt-10 flex flex-wrap gap-3">
           {siteConfig.sidebarSocials.map((social) => (
             <a
@@ -293,11 +293,11 @@ export function SidebarNav({ isScrolled, isOpen, onToggle, onClose }: SidebarNav
               tabIndex={isSidebarExpanded ? undefined : -1}
               aria-label={social.label}
               title={social.label}
-              className="group relative flex h-[48px] w-[48px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--hl-text-dark)] text-[var(--hl-text-dark)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-[#1a1e4a]"
+              className="group relative flex h-[48px] w-[48px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--hl-text-dark)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
               />
               <SocialIcon id={social.id} />
             </a>

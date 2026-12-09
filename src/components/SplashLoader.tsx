@@ -6,6 +6,7 @@ import { BrandLogo } from "./BrandLogo";
 import { useLenis } from "./LenisProvider";
 
 export interface SplashLoaderProps {
+  heroImageSrc?: string;
   onStartReveal?: () => void;
   onFinished: () => void;
 }
@@ -19,7 +20,11 @@ const BAR_INITIAL_HEIGHT_PX = 8;
 
 type SplashPhase = "loading" | "filling" | "expanding" | "fading" | "done";
 
-export function SplashLoader({ onStartReveal, onFinished }: SplashLoaderProps) {
+export function SplashLoader({
+  heroImageSrc = siteConfig.heroImage,
+  onStartReveal,
+  onFinished,
+}: SplashLoaderProps) {
   const { pauseScroll, resumeScroll } = useLenis();
   const [phase, setPhase] = useState<SplashPhase>("loading");
   const [progress, setProgress] = useState(0);
@@ -91,7 +96,7 @@ export function SplashLoader({ onStartReveal, onFinished }: SplashLoaderProps) {
         };
         fallbackImg.src = siteConfig.heroFallback;
       };
-      primaryImg.src = siteConfig.heroImage;
+      primaryImg.src = heroImageSrc;
     });
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -174,7 +179,7 @@ export function SplashLoader({ onStartReveal, onFinished }: SplashLoaderProps) {
       window.clearTimeout(revealTimer);
       restoreScroll();
     };
-  }, [pauseScroll, resumeScroll]);
+  }, [heroImageSrc, pauseScroll, resumeScroll]);
 
   if (phase === "done") {
     return null;

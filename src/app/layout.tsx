@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { siteConfig } from "@/data/siteConfig";
 import { LenisProvider } from "@/components/LenisProvider";
+import { RouteTransitionProvider } from "@/components/RouteTransitionProvider";
 import { ToastProvider } from "@/components/ToastProvider";
 import { LightboxProvider } from "@/components/LightboxContext";
 import { ClickRipple } from "@/components/ClickRipple";
@@ -61,12 +62,14 @@ export default function RootLayout({
       </head>
       <body className="min-h-dvh-screen antialiased">
         <LenisProvider>
-          <ToastProvider>
-            <LightboxProvider>
-              <ClickRipple />
-              {children}
-            </LightboxProvider>
-          </ToastProvider>
+          <RouteTransitionProvider>
+            <ToastProvider>
+              <LightboxProvider>
+                <ClickRipple />
+                {children}
+              </LightboxProvider>
+            </ToastProvider>
+          </RouteTransitionProvider>
         </LenisProvider>
       </body>
     </html>

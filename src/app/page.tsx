@@ -5,14 +5,38 @@ import { AboutSection } from "@/components/AboutSection";
 import { ContactFooter } from "@/components/ContactFooter";
 import { GallerySection } from "@/components/GallerySection";
 import { HeroSection } from "@/components/HeroSection";
+import { useLenis } from "@/components/LenisProvider";
+import { useRouteTransition } from "@/components/RouteTransitionProvider";
 import { SidebarNav } from "@/components/SidebarNav";
 import { SplashLoader } from "@/components/SplashLoader";
+import { siteConfig } from "@/data/siteConfig";
 
 export default function HomePage() {
-  const [heroRevealed, setHeroRevealed] = useState(false);
-  const [splashDone, setSplashDone] = useState(false);
+  const { consumeReturnState } = useRouteTransition();
+  const { scrollTo } = useLenis();
+
+  const [initialSkipSplash] = useState(() => consumeReturnState().skipSplash);
+  const [heroRevealed, setHeroRevealed] = useState(initialSkipSplash);
+  const [splashDone, setSplashDone] = useState(initialSkipSplash);
+  const [splashRunId, setSplashRunId] = useState(0);
+  const [isBonusTheme, setIsBonusTheme] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Sync return-to-home state (skip splash & restore scroll) and persisted bonus theme on mount
+  useEffect(() => {
+    setIsBonusTheme(document.documentElement.getAttribute("data-theme") === "bonus");
+
+    const { skipSplash, savedScrollY } = consumeReturnState();
+    if (skipSplash) {
+      setHeroRevealed(true);
+      setSplashDone(true);
+      if (savedScrollY !== null) {
+        window.scrollTo(0, savedScrollY);
+        scrollTo(savedScrollY, { immediate: true });
+      }
+    }
+  }, [consumeReturnState, scrollTo]);
 
   useEffect(() => {
     let ticking = false;
@@ -63,17 +87,34 @@ export default function HomePage() {
     setSplashDone(true);
   }, []);
 
+  const handleTriggerEasterEgg = useCallback(() => {
+    const root = document.documentElement;
+    const nextBonus = root.getAttribute("data-theme") !== "bonus";
+    if (nextBonus) {
+      root.setAttribute("data-theme", "bonus");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+
+    setIsBonusTheme(nextBonus);
+    setIsMenuOpen(false);
+    window.scrollTo(0, 0);
+    scrollTo(0, { immediate: true });
+
+    setHeroRevealed(false);
+    setSplashDone(false);
+    setSplashRunId((prev) => prev + 1);
+  }, [scrollTo]);
+
   return (
     <>
-      <a
-        href="#gallery"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-1/2 focus:z-[200] focus:-translate-x-1/2 focus:rounded-md focus:bg-[var(--nav-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
-      >
-        Skip to artwork gallery
-      </a>
-
       {!splashDone && (
-        <SplashLoader onStartReveal={handleStartReveal} onFinished={handleSplashFinished} />
+        <SplashLoader
+          key={splashRunId}
+          heroImageSrc={isBonusTheme ? siteConfig.bonusHeroImage : siteConfig.heroImage}
+          onStartReveal={handleStartReveal}
+          onFinished={handleSplashFinished}
+        />
       )}
 
       <SidebarNav
@@ -84,12 +125,20 @@ export default function HomePage() {
       />
 
       <main>
-        <HeroSection splashFinished={heroRevealed} isScrolled={isScrolled} />
+        <HeroSection
+          splashFinished={heroRevealed}
+          isScrolled={isScrolled}
+          isBonusTheme={isBonusTheme}
+        />
         <GallerySection />
         <AboutSection />
       </main>
 
-      <ContactFooter isScrolled={isScrolled} isMenuOpen={isMenuOpen} />
+      <ContactFooter
+        isScrolled={isScrolled}
+        isMenuOpen={isMenuOpen}
+        onTriggerEasterEgg={handleTriggerEasterEgg}
+      />
     </>
   );
 }

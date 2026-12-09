@@ -9,7 +9,8 @@ export interface LightboxContextValue {
   items: ArtworkItem[];
   currentIndex: number;
   currentItem: ArtworkItem | null;
-  openLightbox: (items: ArtworkItem[], startIndex: number) => void;
+  originRect: DOMRect | null;
+  openLightbox: (items: ArtworkItem[], startIndex: number, originRect?: DOMRect | null) => void;
   closeLightbox: () => void;
   nextItem: () => void;
   prevItem: () => void;
@@ -20,27 +21,47 @@ const LightboxContext = createContext<LightboxContextValue>({
   items: [],
   currentIndex: 0,
   currentItem: null,
+  originRect: null,
   openLightbox: () => {},
   closeLightbox: () => {},
   nextItem: () => {},
   prevItem: () => {},
 });
 
+function snapshotDomRect(rect?: DOMRect | null): DOMRect | null {
+  if (!rect) return null;
+  if (typeof DOMRect !== "undefined" && typeof DOMRect.fromRect === "function") {
+    return DOMRect.fromRect({
+      x: rect.left,
+      y: rect.top,
+      width: rect.width,
+      height: rect.height,
+    });
+  }
+  return rect;
+}
+
 export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ArtworkItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
 
-  const openLightbox = useCallback((nextItems: ArtworkItem[], startIndex: number) => {
-    if (nextItems.length === 0) return;
-    const clampedIndex = Math.max(0, Math.min(startIndex, nextItems.length - 1));
-    setItems(nextItems);
-    setCurrentIndex(clampedIndex);
-    setIsOpen(true);
-  }, []);
+  const openLightbox = useCallback(
+    (nextItems: ArtworkItem[], startIndex: number, nextOriginRect?: DOMRect | null) => {
+      if (nextItems.length === 0) return;
+      const clampedIndex = Math.max(0, Math.min(startIndex, nextItems.length - 1));
+      setItems(nextItems);
+      setCurrentIndex(clampedIndex);
+      setOriginRect(snapshotDomRect(nextOriginRect));
+      setIsOpen(true);
+    },
+    []
+  );
 
   const closeLightbox = useCallback(() => {
     setIsOpen(false);
+    setOriginRect(null);
   }, []);
 
   const nextItem = useCallback(() => {
@@ -60,6 +81,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
         items,
         currentIndex,
         currentItem,
+        originRect,
         openLightbox,
         closeLightbox,
         nextItem,

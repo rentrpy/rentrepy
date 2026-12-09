@@ -83,23 +83,12 @@ export function AboutSection() {
 
       {/* Split Profile Content */}
       <div className="relative z-10 flex w-full max-w-[1000px] shrink-0 flex-col items-center justify-center gap-6 px-6 text-center md:flex-row md:gap-14 md:px-8 md:text-left">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[0.25em] -left-[0.15em] z-0 text-[24vw] font-black leading-[0.8] whitespace-nowrap text-white opacity-[0.07] select-none"
-        >
-          PROFILE
-        </span>
-
-        {/* Keyboard-accessible 3D Flip Profile Card */}
+        {/* Keyboard-accessible 3D Flip Profile Card (hidden easter egg) */}
         <div className="relative z-[2] flex shrink-0 flex-col items-center">
           <button
             type="button"
             aria-pressed={flipped}
-            aria-label={
-              flipped
-                ? "Profile portrait (alternate artwork shown). Activate to flip back."
-                : "Profile portrait. Activate to flip to alternate artwork."
-            }
+            aria-label="Ren portrait"
             onClick={() => setFlipped((prev) => !prev)}
             className="about-card-btn group relative h-[240px] w-[180px] cursor-pointer border-0 bg-transparent p-0 sm:h-[300px] sm:w-[225px] lg:h-[400px] lg:w-[300px]"
             style={{ perspective: "1000px" }}
@@ -121,9 +110,6 @@ export function AboutSection() {
               </div>
             </div>
           </button>
-          <span className="mt-3 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--social-color2)] select-none">
-            {flipped ? "Flipped (Tap or Enter to reset)" : "Tap or press Enter to flip"}
-          </span>
         </div>
 
         {/* Bio Text */}
@@ -161,7 +147,7 @@ export function AboutSection() {
               key={item.id}
               className="about-timeline-item relative mb-9 flex flex-col gap-2 last:mb-0 min-[601px]:flex-row min-[601px]:gap-8"
             >
-              <div className="shrink-0 pl-9 text-left text-[0.95rem] font-bold text-[var(--hl-text-dark)] min-[601px]:w-[110px] min-[601px]:pl-0 min-[601px]:text-right min-[601px]:text-[var(--social-color2)]">
+              <div className="shrink-0 pl-9 text-left text-[0.95rem] font-bold text-[var(--hl-color)] min-[601px]:w-[110px] min-[601px]:pl-0 min-[601px]:text-right min-[601px]:text-[var(--social-color2)]">
                 {item.date}
               </div>
               <div className="flex-1 pl-9 tracking-[0.5px] min-[601px]:pl-4">
@@ -174,6 +160,13 @@ export function AboutSection() {
           ))}
         </div>
       </div>
+
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[0.25em] -left-[0.15em] z-0 text-[24vw] font-black leading-[0.8] whitespace-nowrap text-white opacity-[0.07] select-none"
+      >
+        PROFILE
+      </span>
 
       <style>{`
         .about-scroll-marquee {

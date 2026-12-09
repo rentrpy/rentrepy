@@ -23,15 +23,17 @@
 
 ## 3. Color System & Verified WCAG AA Contrast Table
 
-Core palette is capped at 3 core colors + 1 accent (`#fde047`, `#333977`, `#1a1e4a`/`#1f2135` neutral darks, and `#ec4895` accent), plus hue-faithful text-safe pink tokens (`#c01e6b` and `#ff85be`) and Sky Cyan (`#5fc7ff`) for timeline date hierarchy on indigo.
+Core palette is capped at 3 core colors + 1 accent (`#fde047`, `#333977`, `#1a1e4a`/`#1f2135` neutral darks, and `#ec4895` accent), plus `#c01e6b` strictly for small pink text on Archive Light Mode's white background and Sky Cyan (`#5fc7ff`) for timeline date hierarchy on indigo.
+
+> **Owner Override (antislop R-37):** Hot Pink is unified strictly to `#ec4895` (`--hl-color` / `--social-color`) everywhere on dark/neutral surfaces, hover fills, sidebar social icons/borders, contact social icons/borders, About strip, active filter buttons (`#ec4895` fill with `#ffffff` text), Lightbox controls/tags, and Archive Dark accents. `#c01e6b` (`--hl-text-light`) is retained strictly for small pink text on Archive Light Mode's white background (`5.77:1`).
 
 | Token | Hex | Role |
 |---|---|---|
 | `--bg-color` | `#fde047` | Primary canvas (Hero, Gallery slider backdrop, Display headings on dark) |
 | `--nav-bg` | `#333977` | Sidebar, floating controls, Profile section surface, Light-mode headings |
-| `--hl-color` | `#ec4895` | Brand Pink interactive highlight, borders, active button fill with large/bold contrast or graphic accents |
-| `--hl-text-light` | `#c01e6b` | Hue-faithful text-safe Pink for small pink text on `#ffffff` and active solid pink pills with `#ffffff` text |
-| `--hl-text-dark` | `#ff85be` | Hue-faithful light Pink for small pink icons/labels on `#333977` and `#1f2135` |
+| `--hl-color` | `#ec4895` | Brand Hot Pink interactive highlight, borders, social icons, active filter pills (`#ffffff` text), Lightbox tags, and Archive Dark accents |
+| `--hl-text-light` | `#c01e6b` | Small pink text on Archive Light Mode's `#ffffff` background only (`5.77:1`) |
+| `--hl-text-dark` | `#ec4895` | Unified Hot Pink on dark surfaces (`#333977`, `#1f2135`, `#1a1e4a`) per R-37 owner override |
 | `--social-color2` | `#5fc7ff` | Sky Cyan for timeline dates and secondary dark-surface metadata |
 | `--contact-bg` | `#1a1e4a` | Deep Navy contact section background |
 | `--archive-bg` | `#1f2135` | Dark slate background for `/archive` dark mode |
@@ -52,10 +54,11 @@ Activated via the footer logo easter egg:
 |---|---|---|---|---|
 | `#333977` | `#fde047` | `8.00:1` | AAA Pass (Normal & Large) | Hero scroll indicator label, gallery "See More" link, headings/links on canary yellow |
 | `#ec4895` | `#fde047` | `2.69:1` | Fails text AA (Graphic Accent Only) | Accent border/arrow flourish paired with `#333977` text on `#fde047` (never solo small text) |
-| `#c01e6b` | `#ffffff` | `5.77:1` | AA Pass (Normal & Large) | Small pink text/hover labels on white, outline/active solid pink pills (`#ffffff` on `#c01e6b`) |
-| `#ffffff` | `#c01e6b` | `5.77:1` | AA Pass (Normal & Large) | Active filter pill text and high-contrast solid pink CTA labels |
-| `#ff85be` | `#333977` | `4.69:1` | AA Pass (Normal & Large) | Pink icons, borders, and labels inside `#333977` sidebar/profile surfaces |
-| `#ff85be` | `#1f2135` | `7.05:1` | AAA Pass (Normal & Large) | Year sidebar labels and pink accents in `/archive` dark mode |
+| `#c01e6b` | `#ffffff` | `5.77:1` | AA Pass (Normal & Large) | Small pink text on Archive Light Mode `#ffffff` surface only |
+| `#ffffff` | `#ec4895` | `3.54:1` | AA Large / Bold Pill (R-37 Override) | Active filter pill text and Lightbox/hover solid `#ec4895` fills |
+| `#ec4895` | `#333977` | `2.98:1` | Brand Pink Override (R-37) | Sidebar social icon borders/glyphs and dark-surface highlights |
+| `#ec4895` | `#1f2135` | `4.47:1` | AA Large (R-37 Unified Pink) | Year sidebar labels (`2.5rem`) and pink accents in `/archive` dark mode |
+| `#ec4895` | `#1a1e4a` | `4.46:1` | AA Large (R-37 Unified Pink) | Contact section social icon borders and glyphs |
 | `#fde047` | `#333977` | `8.00:1` | AAA Pass (Normal & Large) | Section headings (`h2`, `h3`) on `#333977` Profile surface |
 | `#ffffff` | `#333977` | `10.54:1` | AAA Pass (Normal & Large) | Body copy and nav links on `#333977` |
 | `#5fc7ff` | `#333977` | `5.57:1` | AA Pass (Normal & Large) | Timeline dates and scroll hint on `#333977` |
@@ -79,7 +82,7 @@ Activated via the footer logo easter egg:
 
 ## 5. R-31 One-Line Reasons for Every Major Decision
 
-1. **Palette (`#fde047` + `#333977` + `#ec4895` + `#5fc7ff`):** High-energy studio canary yellow anchors the art showcase while deep indigo grounds navigation and text-safe pink variants (`#c01e6b`, `#ff85be`) preserve WCAG AA contrast across light and dark surfaces.
+1. **Palette (`#fde047` + `#333977` + `#ec4895` + `#5fc7ff`):** High-energy studio canary yellow anchors the art showcase while deep indigo grounds navigation, `#ec4895` unifies brand pink across dark/neutral surfaces and active controls (R-37 override), and `#c01e6b` keeps small pink text accessible on Archive Light Mode's white background.
 2. **Typography (`CustomFont` TTFs + fallback stack):** Preserves authentic Philippine Baybayin (`U+1700-U+171F`) brand lettering while `display: 'swap'` prevents invisible text during load.
 3. **Layout Rhythm (RHYTHM 3 on Home, RHYTHM 2 on Archive):** Home alternates full-bleed hero, infinite horizontal artwork strip, split 3D-card profile with timeline, and centered contact band so each section matches its content; `/archive` uses a sticky year column and proportional bento grid for rapid visual scanning.
 4. **Texture & Pattern (`grain.png` + `128deg` diagonal stripes):** A lightweight 128x128 tileable monochrome PNG replaces heavy SVG `feTurbulence` filters to deliver tactile print-zine warmth without runtime CPU cost, while diagonal stripes delineate hero, contact, and archive zones.
