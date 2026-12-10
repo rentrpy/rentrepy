@@ -1,13 +1,17 @@
 "use client";
 
+import { useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/data/siteConfig";
 import { timelineData } from "@/data/timeline";
 import { ProtectedArtworkImage } from "./ProtectedArtworkImage";
+import { RevealBlock, RevealHeading } from "./ScrollReveal";
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const marqueeRef = useRef<HTMLDivElement | null>(null);
+  const timelineContainerRef = useRef<HTMLDivElement | null>(null);
+  const timelineInView = useInView(timelineContainerRef, { once: true, amount: 0.08 });
   const [flipped, setFlipped] = useState(false);
 
   // Viewport-gated scroll-linked ABOUT REN // marquee
@@ -67,7 +71,7 @@ export function AboutSection() {
       id="profile"
       data-surface="dark"
       aria-labelledby="profile-heading"
-      className="relative z-20 flex min-h-[min(100dvh,960px)] h-auto flex-col items-center overflow-hidden bg-[var(--nav-bg)] pb-16 text-white sm:pb-20"
+      className="relative z-20 flex min-h-[min(100svh,960px)] h-auto flex-col items-center overflow-hidden bg-[var(--nav-bg)] pb-16 text-white sm:pb-20"
     >
       {/* Scroll-Linked Marquee Ribbon */}
       <div
@@ -85,7 +89,7 @@ export function AboutSection() {
       {/* Split Profile Content */}
       <div className="relative z-10 flex w-full max-w-[1000px] shrink-0 flex-col items-center justify-center gap-6 px-6 text-center md:flex-row md:gap-14 md:px-8 md:text-left">
         {/* Keyboard-accessible 3D Flip Profile Card (hidden easter egg) */}
-        <div className="relative z-[2] flex shrink-0 flex-col items-center">
+        <RevealBlock y={28} scale={0.96} className="relative z-[2] flex shrink-0 flex-col items-center">
           <button
             type="button"
             aria-pressed={flipped}
@@ -111,19 +115,23 @@ export function AboutSection() {
               </div>
             </div>
           </button>
-        </div>
+        </RevealBlock>
 
         {/* Bio Text */}
         <div className="relative z-[2] flex-1">
-          <h2
-            id="profile-heading"
-            className="mb-4 text-4xl font-black uppercase tracking-[2px] text-[var(--bg-color)] sm:mb-6 sm:text-5xl"
-          >
-            {siteConfig.profileBio.heading}
-          </h2>
+          <RevealHeading className="mb-4 sm:mb-6 inline-block">
+            <h2
+              id="profile-heading"
+              className="text-4xl font-black uppercase tracking-[2px] text-[var(--bg-color)] sm:text-5xl"
+            >
+              {siteConfig.profileBio.heading}
+            </h2>
+          </RevealHeading>
           <div className="mx-auto max-w-[60ch] space-y-5 text-base leading-[1.7] tracking-[0.5px] text-white/95 sm:text-xl md:mx-0">
             {siteConfig.profileBio.paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+              <RevealBlock key={index} y={18} delay={0.08 + index * 0.09}>
+                <p>{paragraph}</p>
+              </RevealBlock>
             ))}
           </div>
         </div>
@@ -140,24 +148,31 @@ export function AboutSection() {
         </div>
 
         <div
+          ref={timelineContainerRef}
           data-lenis-prevent-wheel
           className="about-timeline-scroll max-h-[360px] flex-1 overflow-y-auto pr-4 pb-8"
         >
-          {timelineData.map((item) => (
-            <article
+          {timelineData.map((item, idx) => (
+            <RevealBlock
               key={item.id}
-              className="about-timeline-item relative mb-9 flex flex-col gap-2 last:mb-0 min-[601px]:flex-row min-[601px]:gap-8"
+              x={-18}
+              y={0}
+              delay={idx * 0.08}
+              forceShow={timelineInView}
+              className="about-timeline-item relative mb-9 last:mb-0"
             >
-              <div className="shrink-0 pl-9 text-left text-[0.95rem] font-bold text-[var(--hl-color)] min-[601px]:w-[110px] min-[601px]:pl-0 min-[601px]:text-right min-[601px]:text-[var(--social-color2)]">
-                {item.date}
-              </div>
-              <div className="flex-1 pl-9 tracking-[0.5px] min-[601px]:pl-4">
-                <h3 className="mb-1.5 text-lg font-extrabold uppercase tracking-[1px] text-[var(--bg-color)] sm:text-xl">
-                  {item.title}
-                </h3>
-                <p className="text-base leading-relaxed text-white/90">{item.description}</p>
-              </div>
-            </article>
+              <article className="flex flex-col gap-2 min-[601px]:flex-row min-[601px]:gap-8">
+                <div className="shrink-0 pl-9 text-left text-[0.95rem] font-bold text-[var(--hl-color)] min-[601px]:w-[110px] min-[601px]:pl-0 min-[601px]:text-right min-[601px]:text-[var(--social-color2)]">
+                  {item.date}
+                </div>
+                <div className="flex-1 pl-9 tracking-[0.5px] min-[601px]:pl-4">
+                  <h3 className="mb-1.5 text-lg font-extrabold uppercase tracking-[1px] text-[var(--bg-color)] sm:text-xl">
+                    {item.title}
+                  </h3>
+                  <p className="text-base leading-relaxed text-white/90">{item.description}</p>
+                </div>
+              </article>
+            </RevealBlock>
           ))}
         </div>
       </div>

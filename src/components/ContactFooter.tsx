@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { siteConfig, type SocialLink } from "@/data/siteConfig";
 import { BrandLogo } from "./BrandLogo";
 import { useLenis } from "./LenisProvider";
+import { RevealBlock, RevealHeading } from "./ScrollReveal";
 import { useToast } from "./ToastProvider";
 
 export interface ContactFooterProps {
@@ -185,7 +186,7 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
         id="links"
         data-surface="dark"
         aria-labelledby="contact-heading"
-        className="bg-stripes-contact relative z-20 flex min-h-[clamp(480px,70dvh,720px)] flex-col items-center justify-start overflow-hidden pt-0 pb-16 text-center text-white sm:pb-20"
+        className="bg-stripes-contact relative z-20 flex min-h-[clamp(480px,70svh,720px)] flex-col items-center justify-start overflow-hidden pt-0 pb-16 text-center text-white sm:pb-20"
       >
         {/* Dual Opposing Contact Marquees */}
         <div
@@ -210,34 +211,39 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
 
         {/* Contact Copy & Links */}
         <div className="contact-content relative z-10 my-auto mt-10 flex flex-col items-center px-6 sm:mt-14 sm:px-8">
-          <h2
-            id="contact-heading"
-            className="mb-4 text-4xl font-black uppercase tracking-[2px] text-[var(--bg-color)] sm:text-5xl"
-          >
-            {siteConfig.contactCopy.heading}
-          </h2>
-          <p className="mb-10 max-w-[600px] text-lg leading-[1.7] tracking-[0.5px] text-white/95 sm:text-xl">
-            {siteConfig.contactCopy.description}
-          </p>
+          <RevealHeading className="mb-4 inline-block">
+            <h2
+              id="contact-heading"
+              className="text-4xl font-black uppercase tracking-[2px] text-[var(--bg-color)] sm:text-5xl"
+            >
+              {siteConfig.contactCopy.heading}
+            </h2>
+          </RevealHeading>
+          <RevealBlock y={18} delay={0.08}>
+            <p className="mb-10 max-w-[600px] text-lg leading-[1.7] tracking-[0.5px] text-white/95 sm:text-xl">
+              {siteConfig.contactCopy.description}
+            </p>
+          </RevealBlock>
 
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-            {siteConfig.contactSocials.map((link: SocialLink) => {
+            {siteConfig.contactSocials.map((link: SocialLink, idx: number) => {
               if (!link.href) {
                 return (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={handleUnavailableEmail}
-                    aria-label={`${link.label} (Coming soon)`}
-                    title={`${link.label} (Unavailable at the moment)`}
-                    className="group relative flex h-[50px] w-[50px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
-                    />
-                    <ContactSocialIcon id={link.id} />
-                  </button>
+                  <RevealBlock key={link.id} y={16} delay={0.1 + idx * 0.055}>
+                    <button
+                      type="button"
+                      onClick={handleUnavailableEmail}
+                      aria-label={`${link.label} (Coming soon)`}
+                      title={`${link.label} (Unavailable at the moment)`}
+                      className="group relative flex h-[50px] w-[50px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                      />
+                      <ContactSocialIcon id={link.id} />
+                    </button>
+                  </RevealBlock>
                 );
               }
 
@@ -245,21 +251,22 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
               const emailAddress = isMailto ? link.href.replace(/^mailto:/, "") : null;
 
               return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  target={isMailto ? undefined : "_blank"}
-                  rel={isMailto ? undefined : "noreferrer"}
-                  aria-label={emailAddress ? `Email ${emailAddress}` : link.label}
-                  title={emailAddress ?? link.label}
-                  className="group relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
-                  />
-                  <ContactSocialIcon id={link.id} />
-                </a>
+                <RevealBlock key={link.id} y={16} delay={0.1 + idx * 0.055}>
+                  <a
+                    href={link.href}
+                    target={isMailto ? undefined : "_blank"}
+                    rel={isMailto ? undefined : "noreferrer"}
+                    aria-label={emailAddress ? `Email ${emailAddress}` : link.label}
+                    title={emailAddress ?? link.label}
+                    className="group relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-lg border-2 border-[var(--social-color)] bg-transparent text-[var(--social-color)] transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:text-white"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--social-color)] transition-transform duration-200 ease-out group-hover:scale-y-100"
+                    />
+                    <ContactSocialIcon id={link.id} />
+                  </a>
+                </RevealBlock>
               );
             })}
           </div>
@@ -272,20 +279,22 @@ export function ContactFooter({ isScrolled, isMenuOpen, onTriggerEasterEgg }: Co
         className="relative z-20 text-center"
         style={{ background: "var(--footer-bg)" }}
       >
-        <div
-          ref={footerLogoWrapRef}
-          onClick={handleEasterEggClick}
-          className="flex w-full items-center justify-center p-8 select-none"
-        >
-          <BrandLogo
-            mode="static"
-            className="h-[clamp(40px,6vw,60px)] w-auto max-w-[80%] object-contain"
-          />
-        </div>
-        <div className="px-6 pb-8 text-base tracking-[1px] text-[#d8d8d8] select-none">
-          <p>© {siteConfig.copyrightMinYear}+ {siteConfig.shortName}</p>
-          <p>All Rights Reserved.</p>
-        </div>
+        <RevealBlock y={16} amount={0.1}>
+          <div
+            ref={footerLogoWrapRef}
+            onClick={handleEasterEggClick}
+            className="flex w-full items-center justify-center p-8 select-none"
+          >
+            <BrandLogo
+              mode="static"
+              className="h-[clamp(40px,6vw,60px)] w-auto max-w-[80%] object-contain"
+            />
+          </div>
+          <div className="px-6 pb-8 text-base tracking-[1px] text-[#d8d8d8] select-none">
+            <p>© {siteConfig.copyrightMinYear}+ {siteConfig.shortName}</p>
+            <p>All Rights Reserved.</p>
+          </div>
+        </RevealBlock>
       </footer>
 
       {/* Back to Top Button (>=44px tap target) */}

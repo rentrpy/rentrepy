@@ -7,6 +7,7 @@ import { siteConfig } from "@/data/siteConfig";
 import { useLightbox } from "./LightboxContext";
 import { ProtectedArtworkImage } from "./ProtectedArtworkImage";
 import { useRouteTransition } from "./RouteTransitionProvider";
+import { RevealBlock } from "./ScrollReveal";
 
 const BASE_SPEED = 1;
 const DRAG_CLICK_THRESHOLD_PX = 6;
@@ -354,7 +355,7 @@ export function GallerySection() {
           GALLERY
         </span>
 
-        <div className="relative z-10 w-full">
+        <RevealBlock y={24} duration={0.6} className="relative z-10 w-full">
           <div
             ref={sliderContainerRef}
             onMouseEnter={handleMouseEnter}
@@ -407,10 +408,10 @@ export function GallerySection() {
               <path d="M9 18l6-6-6-6" />
             </svg>
           </button>
-        </div>
+        </RevealBlock>
 
         {/* Real Next.js Archive Link CTA */}
-        <div className="relative z-10 mt-16 mb-4 flex justify-center sm:mt-24 sm:mb-8">
+        <RevealBlock y={18} delay={0.08} className="relative z-10 mt-16 mb-4 flex justify-center sm:mt-24 sm:mb-8">
           <Link
             href="/archive"
             onClick={(e) => {
@@ -437,7 +438,7 @@ export function GallerySection() {
             />
             <span className="relative z-10">See More</span>
           </Link>
-        </div>
+        </RevealBlock>
       </div>
 
       <style>{`

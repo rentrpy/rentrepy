@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLightbox } from "@/components/LightboxContext";
 import { ProtectedArtworkImage } from "@/components/ProtectedArtworkImage";
 import { useRouteTransition } from "@/components/RouteTransitionProvider";
+import { RevealBlock, RevealHeading } from "@/components/ScrollReveal";
 import {
   type ArtworkItem,
   type ArtworkTag,
@@ -316,11 +317,13 @@ export function ArchiveClient() {
       </nav>
 
       {/* Editorial Header & Multi-Tag Filter Bar */}
-      <header className="mx-auto max-w-6xl px-4 pt-20 pb-8 sm:px-8 sm:pt-16 sm:pb-10">
+      <header className="mx-auto max-w-7xl px-4 pt-20 pb-8 sm:px-8 sm:pt-16 sm:pb-10">
         <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-black uppercase tracking-wider text-[var(--archive-heading)] sm:text-5xl lg:text-6xl">
-            {"// Archive"}
-          </h1>
+          <RevealHeading className="inline-block w-fit">
+            <h1 className="text-4xl font-black uppercase tracking-wider text-[var(--archive-heading)] sm:text-5xl lg:text-6xl">
+              {"// Archive"}
+            </h1>
+          </RevealHeading>
           <p className="max-w-xl text-sm leading-relaxed font-medium text-[var(--archive-ink)] sm:text-base">
             Illustrations, character sheets, commissions, and animations from 2018 to 2026. Combine tags to narrow the catalog.
           </p>
@@ -397,7 +400,7 @@ export function ArchiveClient() {
 
       {/* Main Diagonal-Striped Archive Catalog */}
       <main className="bg-stripes-archive border-t-2 border-[var(--archive-divider)] py-10 sm:py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
           {visibleFlatItems.length === 0 ? (
             <section
               role="status"
@@ -431,7 +434,13 @@ export function ArchiveClient() {
                   className="flex flex-col gap-4 lg:flex-row lg:gap-10"
                 >
                   {/* Sticky Year Sidebar (Desktop) / Horizontal Year Divider (Mobile & Tablet) */}
-                  <div className="flex items-baseline justify-between border-b-2 border-[var(--archive-divider)] pb-2.5 lg:sticky lg:top-24 lg:block lg:w-28 lg:shrink-0 lg:self-start lg:border-b-0 lg:pb-0">
+                  <RevealBlock
+                    x={-12}
+                    y={0}
+                    duration={0.45}
+                    amount={0.05}
+                    className="flex items-baseline justify-between border-b-2 border-[var(--archive-divider)] pb-2.5 lg:sticky lg:top-24 lg:block lg:w-28 lg:shrink-0 lg:self-start lg:border-b-0 lg:pb-0"
+                  >
                     <h2
                       id={`archive-year-${group.year}`}
                       className="text-3xl font-black tracking-tight text-[var(--archive-accent-text)] tabular-nums sm:text-4xl"
@@ -442,10 +451,10 @@ export function ArchiveClient() {
                       {group.items.length}{" "}
                       {group.items.length === 1 ? "work" : "works"}
                     </p>
-                  </div>
+                  </RevealBlock>
 
                   {/* Justified Proportional Artwork Grid */}
-                  <div className="flex flex-1 flex-wrap gap-3 [--row-h:136px] sm:gap-3.5 sm:[--row-h:185px] lg:gap-4 lg:[--row-h:220px]">
+                  <div className="flex flex-1 flex-wrap gap-3.5 [--row-h:175px] sm:gap-4 sm:[--row-h:235px] lg:gap-5 lg:[--row-h:285px]">
                     {group.items.map((item) => {
                       const flatIndex = flatIndexById.get(item.id) ?? 0;
 
@@ -466,7 +475,7 @@ export function ArchiveClient() {
                             flexShrink: 1,
                             flexBasis: `calc(${item.ratio} * var(--row-h))`,
                           }}
-                          className="group interactive-snappy relative min-w-[115px] max-w-full cursor-pointer overflow-hidden rounded-lg border-2 border-[var(--archive-card-border)] bg-[var(--archive-card-bg)] text-left hover:border-[var(--archive-accent)] sm:min-w-[140px]"
+                          className="group interactive-snappy relative min-w-[140px] max-w-full cursor-pointer overflow-hidden rounded-lg border-2 border-[var(--archive-card-border)] bg-[var(--archive-card-bg)] text-left hover:border-[var(--archive-accent)] sm:min-w-[175px]"
                         >
                           <ProtectedArtworkImage
                             src={item.imgSrc}
